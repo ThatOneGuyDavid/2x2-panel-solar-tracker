@@ -28,7 +28,7 @@ A separate 72-tooth sprocket proxy is shown at the fixed spindle flange for the 
 
 ## Interactive model
 
-[Open the interactive four-panel assembly viewer](assembly-viewer.html). Use **Winter 71°**, **Wind 0°**, or the tilt slider to change the panel position. The View list controls visible assemblies, and the bill of materials lists modeled parts and quantities. Use **Pan drive** or **Tilt drive** to inspect either provisional motor and chain arrangement; **Tilt plate only** isolates the tilt plate.
+[Open the interactive four-panel assembly viewer](https://raw.githack.com/ThatOneGuyDavid/2x2-panel-solar-tracker/main/assembly-viewer.html). Use **Winter 71°**, **Wind 0°**, or the tilt slider to change the panel position. The View list controls visible assemblies, and the bill of materials lists modeled parts and quantities. Use **Pan drive** or **Tilt drive** to inspect either provisional motor and chain arrangement; **Tilt plate only** isolates the tilt plate.
 
 The accompanying [OpenSCAD shape study](azimuth-post-spindle.scad) is editable. Dimensions and simplified geometry are recorded as design inputs, not fabrication drawings.
 
