@@ -12,10 +12,19 @@ pan_max = 90;                  // provisional 180-degree total travel
 bearing_span = 320;             // inward pads move bearings to +/-160 mm
 post_above_ground = 1524;      // five feet, user input
 post_width = 140;              // nominal 6x6 actual size: confirm post
-hub_face_z = 65;
-hub_face_thickness = 12;
-hub_face_diameter = 160;      // unmeasured proxy
-stud_circle = 127;            // listed 5-on-5-inch pattern
+fixed_spindle_flange_thickness = 6;
+hub_mount_face_z = fixed_spindle_flange_thickness + 77;        // provisional until assembled height T is measured
+hub_face_thickness = 18;
+hub_face_z = hub_mount_face_z - hub_face_thickness;
+hub_barrel_diameter = 78;
+hub_boss_diameter = 73;
+hub_boss_height = 42;
+stud_projection = 33.5;
+stud_diameter = 12.5;
+post_stub_diameter = 50;
+post_stub_length = 50;        // illustrative insertion length until S is measured
+hub_face_diameter = 160;      // measured flange OD
+stud_circle = 75/sin(36);     // inferred from adjacent stud centers on a regular five-stud circle
 hub_stud_phase_deg = 18;      // north pair parallel to pan motor plate's north edge
 hub_overlap = 25.4;           // user: 1 in radial overhang past hub plate
 bracket_base_diameter = hub_face_diameter + 2*hub_overlap;
@@ -31,7 +40,7 @@ pan_motor_center_y = -205; // 205 mm chain center distance from fixed sprocket
 pan_motor_hole_diameter = 30; // provisional output clearance
 pan_motor_gearbox_diameter = 70;
 pan_motor_gearbox_height = 60;
-pan_motor_gearbox_top_z = 80;
+pan_motor_gearbox_top_z = fixed_spindle_flange_thickness + 80;
 pan_motor_body_diameter = 56;
 pan_motor_body_length = 145;
 motor_flange_size = 90;
@@ -65,11 +74,9 @@ fixed_sprocket_pitch_radius = bicycle_chain_pitch/(2*sin(180/fixed_sprocket_teet
 fixed_sprocket_root_radius = fixed_sprocket_pitch_radius-3;
 fixed_sprocket_tip_radius = fixed_sprocket_pitch_radius+4;
 fixed_sprocket_inner_radius = 40; // center relief; remaining web is a solid plate
-fixed_spindle_flange_size = 110;
-fixed_spindle_flange_thickness = 8;
-fixed_spindle_recess_depth = 8;
-fixed_spindle_flange_bottom_z = -fixed_spindle_recess_depth;
-fixed_sprocket_bottom_z = fixed_spindle_flange_bottom_z+fixed_spindle_flange_thickness; // now above the recessed spindle flange
+fixed_spindle_flange_size = 95;
+fixed_spindle_flange_bottom_z = 0; // post top
+fixed_sprocket_bottom_z = fixed_spindle_flange_bottom_z+fixed_spindle_flange_thickness;
 fixed_sprocket_thickness = 2.2; // tooth-width placeholder until chain width chosen
 pan_chain_center_z = fixed_sprocket_bottom_z + fixed_sprocket_thickness/2;
 tilt_sprocket_teeth = 28;     // provisional tilt drive, 1/2-in chain pitch
@@ -89,10 +96,10 @@ motor_gearbox_x0 = 128;
 motor_gearbox_x1 = 188;
 tilt_chain_width = 6.4;    // visual belt envelope, not actual chain section
 tilt_chain_radial_half = 2.2;
-spindle_flange_bolt_offset = 40; // four-hole flange pattern unmeasured
+spindle_flange_bolt_offset = 72.7/2; // measured square pattern
 arm_start_x = 75;             // visual overlap with round base
 arm_half_width = 75;          // just beyond 140-mm bearing envelope
-pad_top_z = 225 + 7*25.4;      // user: raise bracket pads by 7 in
+pad_top_z = fixed_spindle_flange_thickness + 225 + 7*25.4;      // user: raise bracket pads by 7 in
 pad_inner_x = 130;            // 12 mm inward of bearing envelope
 riser_center_x = 202;         // original riser position; pads now fold inward
 main_inside_radius = 13;      // 1.64t; bend line must cross rolling direction
@@ -136,7 +143,7 @@ lower_mast_plate_bolt_z = gusset_bottom_z + 45;
 mast_outer_diameter = 30;    // visual EMT proxy; actual trade size still unclear
 mast_wall = 1.5;             // visual hollow-wall proxy
 mast_bottom_z = lower_mast_plate_bottom_z - 30;
-mast_top_z = 1800;           // visual extension above high winter panel edge
+mast_top_z = fixed_spindle_flange_thickness + 1800;           // visual extension above high winter panel edge
 bearing_base_length = 139.7;   // 6244K56 overall length: 5 1/2 in
 bearing_base_width = 36.11875; // 6244K56 overall width: 1 27/64 in
 bearing_overall_height = 71.4375; // 6244K56 overall height: 2 13/16 in
@@ -248,15 +255,14 @@ module ground_and_post() {
     color([0.59,0.38,0.22]) difference() {
         translate([-post_width/2,-post_width/2,-post_above_ground])
             cube([post_width,post_width,post_above_ground]);
-        translate([-fixed_spindle_flange_size/2,-fixed_spindle_flange_size/2,
-                   -fixed_spindle_recess_depth-0.01])
-            cube([fixed_spindle_flange_size,fixed_spindle_flange_size,
-                  fixed_spindle_recess_depth+0.02]);
+        translate([0,0,-post_stub_length])
+            cylinder(h=post_stub_length+0.01,d=post_stub_diameter);
     }
 }
 
 module fixed_spindle() {
     color([0.38,0.44,0.48]) {
+        translate([0,0,-post_stub_length]) cylinder(h=post_stub_length,d=post_stub_diameter);
         difference() {
             translate([-fixed_spindle_flange_size/2,-fixed_spindle_flange_size/2,
                        fixed_spindle_flange_bottom_z])
@@ -264,7 +270,7 @@ module fixed_spindle() {
                       fixed_spindle_flange_thickness]);
             for(x=[-spindle_flange_bolt_offset,spindle_flange_bolt_offset],
                 y=[-spindle_flange_bolt_offset,spindle_flange_bolt_offset])
-                translate([x,y,-1]) cylinder(h=10,d=11);
+                translate([x,y,fixed_spindle_flange_bottom_z-1]) cylinder(h=fixed_spindle_flange_thickness+2,d=12);
         }
         translate([0,0,fixed_spindle_flange_bottom_z+fixed_spindle_flange_thickness])
             cylinder(h=85.6,d1=50.8,d2=27);
@@ -307,19 +313,19 @@ module fixed_spindle_sprocket() {
 
 module rotating_hub() {
     if(show_hub) color([0.14,0.19,0.23]) {
-        translate([0,0,20]) cylinder(h=45,d=84);
+        translate([0,0,fixed_spindle_flange_thickness+20]) cylinder(h=hub_face_z-fixed_spindle_flange_thickness-20,d=hub_barrel_diameter);
         translate([0,0,hub_face_z]) cylinder(h=hub_face_thickness,d=hub_face_diameter);
     }
     if(show_hub) color([0.23,0.26,0.29])
-        translate([0,0,77]) cylinder(h=28,d=65); // cap envelope proxy
-    // Five studs pass through the round bracket base. Stud reach is a proxy.
+        translate([0,0,hub_mount_face_z]) cylinder(h=hub_boss_height,d=hub_boss_diameter);
+    // Measured stud projection is independent of plate visibility.
     if(show_hub) for (i=[0:4]) {
         a = hub_stud_phase_deg+i*72;
         x = stud_circle/2*cos(a);
         y = stud_circle/2*sin(a);
         color([0.66,0.69,0.70])
             translate([x,y,deck_bottom_z])
-                cylinder(h=deck_thickness+(show_motor_plates ? pan_motor_plate_thickness : 0)+14,d=10);
+                cylinder(h=stud_projection,d=stud_diameter);
         color([0.54,0.57,0.59])
             translate([x,y,deck_top_z+(show_motor_plates ? pan_motor_plate_thickness : 0)])
                 cylinder(h=12,d=18,$fn=6);

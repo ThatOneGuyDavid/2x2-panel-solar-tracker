@@ -46,6 +46,7 @@ canvas{flex:1;width:0;height:100%;display:block;touch-action:none}
 <h2>View tree</h2>
 <ul class="view-tree">
 <li><div class="tree-group"><div class="tree-title"><span class="swatch" style="background:#a56c40"></span>Post and pan</div><ul>
+<li><label><input id="wood-post" type="checkbox" checked>Wood post</label></li>
 <li><label><input id="hub" type="checkbox" checked>Hub</label></li>
 <li><label><input id="post-sprocket" type="checkbox" checked>Fixed pan sprocket</label></li>
 <li><label><input id="pan-drive" type="checkbox" checked>Pan motor and chain</label></li>
@@ -121,7 +122,14 @@ if(gl){
  gl.useProgram(glProgram);glBuffer=gl.createBuffer();positionLocation=gl.getAttribLocation(glProgram,'aPosition');colorLocation=gl.getAttribLocation(glProgram,'aColor');
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(.91,.93,.94,1);
 }
-const C={post:140,postH:1524,hubFaceZ:65,hubFaceT:12,hubR:80,studR:63.5,hubStudPhaseDeg:18,hubOverlap:25.4,deckZ:77,deckT:5/16*25.4,armStart:75,armHalfW:75,riserX:202,mainR:13,padInner:130,padZ:225+7*25.4,bearingX:160,panelX:1727.2,panelY:1143,gapX:120,gapY:60,tube:25.4,tubeInset:300,endOverhang:30,horizontalInset:100,horizontalOverhang:30,upperCenterRailY:200,lowerCenterRailY:-240,bearingWidth:36.11875,bearingLength:139.7,bearingHeight:71.4375,bearingCenterH:36.5125,mountHoleSpan:101.6,shaftEnd:20,spacerT:25.4,renderGap:1,gussetH:7*25.4,gussetT:1/4*25.4,gussetR:10,gussetTopGap:5,gussetDrop:2*25.4,returnEndY:10,boltY:35,mastHole:35,mastY:40,mastOD:30,mastWall:1.5,mastTop:1800,mastPlateT:1/4*25.4,upperMastHalfX:185,lowerMastHalfX:75,lowerMastR:10,panPlateT:1/4*25.4,panPlateEndY:-290,panPlateHalfX:55,panMotorY:-205,panMotorGearboxD:70,panMotorGearboxH:60,motorFlangeSize:90,motorFlangeT:6.35,motorFlangeBoltOffset:30,spindleFlangeSize:110,spindleFlangeT:8,spindleRecess:8,panAdapterSize:140,panAdapterX:110,panMotorBoltOffset:30,panStandoffOffset:55,panSlotLength:30,panSlotWidth:9,panMotorGearboxTopZ:80,panMotorBodyD:56,panMotorBodyL:145,panChainCenterDistance:205,tiltPlateT:1/4*25.4,chainPitch:12.7,sprocketTeeth:72,sprocketInnerR:40,sprocketBottom:0,sprocketT:2.2,tiltSprocketTeeth:28,tiltSprocketX:230,tiltSprocketT:2.2,tiltSprocketCollarR:20,tiltSprocketCollarW:18,spindleBoltOffset:40};
+const C={post:140,postH:1524,hubFaceT:18,hubBarrelD:78,hubBossD:73,hubBossH:42,studD:12.5,studProjection:33.5,hubR:80,studR:75/(2*Math.sin(Math.PI/5)),hubStudPhaseDeg:18,hubOverlap:25.4,deckT:5/16*25.4,armStart:75,armHalfW:75,riserX:202,mainR:13,padInner:130,bearingX:160,panelX:1727.2,panelY:1143,gapX:120,gapY:60,tube:25.4,tubeInset:300,endOverhang:30,horizontalInset:100,horizontalOverhang:30,upperCenterRailY:200,lowerCenterRailY:-240,bearingWidth:36.11875,bearingLength:139.7,bearingHeight:71.4375,bearingCenterH:36.5125,mountHoleSpan:101.6,shaftEnd:20,spacerT:25.4,renderGap:1,gussetH:7*25.4,gussetT:1/4*25.4,gussetR:10,gussetTopGap:5,gussetDrop:2*25.4,returnEndY:10,boltY:35,mastHole:35,mastY:40,mastOD:30,mastWall:1.5,mastPlateT:1/4*25.4,upperMastHalfX:185,lowerMastHalfX:75,lowerMastR:10,panPlateT:1/4*25.4,panPlateEndY:-290,panPlateHalfX:55,panMotorY:-205,panMotorGearboxD:70,panMotorGearboxH:60,motorFlangeSize:90,motorFlangeT:6.35,motorFlangeBoltOffset:30,spindleFlangeSize:95,spindleFlangeT:6,postStubD:50,postStubLength:50,panAdapterSize:140,panAdapterX:110,panMotorBoltOffset:30,panStandoffOffset:55,panSlotLength:30,panSlotWidth:9,panMotorBodyD:56,panMotorBodyL:145,panChainCenterDistance:205,tiltPlateT:1/4*25.4,chainPitch:12.7,sprocketTeeth:72,sprocketInnerR:40,sprocketT:2.2,tiltSprocketTeeth:28,tiltSprocketX:230,tiltSprocketT:2.2,tiltSprocketCollarR:20,tiltSprocketCollarW:18,spindleBoltOffset:72.7/2};
+// The flange underside rests on the post top. Stub length is provisional.
+C.sprocketBottom=C.spindleFlangeT;
+C.deckZ=C.spindleFlangeT+77;
+C.padZ=C.spindleFlangeT+225+7*25.4;
+C.mastTop=C.spindleFlangeT+1800;
+C.panMotorGearboxTopZ=C.spindleFlangeT+80;
+C.hubFaceZ=C.deckZ-C.hubFaceT; // deckZ is provisional until T is measured
 C.mountCenterH=C.bearingCenterH;C.mountOverallH=C.bearingHeight;C.mountLength=C.bearingLength;C.mountWidth=C.bearingWidth;
 C.sprocketPitchR=C.chainPitch/(2*Math.sin(Math.PI/C.sprocketTeeth));C.sprocketRootR=C.sprocketPitchR-3;C.sprocketTipR=C.sprocketPitchR+4;
 C.tiltSprocketPitchR=C.chainPitch/(2*Math.sin(Math.PI/C.tiltSprocketTeeth));C.tiltSprocketRootR=C.tiltSprocketPitchR-3;C.tiltSprocketTipR=C.tiltSprocketPitchR+4;
@@ -137,7 +145,7 @@ C.mastBottom=C.lowerMastBottom-30;
 C.riserInner=C.riserX-C.deckT/2;C.riserOuter=C.riserX+C.deckT/2;C.gussetInner=C.riserInner-C.gussetT;
 C.clampX=C.gapX/2+C.tubeInset;
 C.shaftHalf=C.clampX+C.mountWidth/2+C.shaftEnd;
-let yaw=2.55,pitch=-.65,zoom=1,angle=71,azimuth=0,panScope=false,showPanels=true,showHub=true,showGussets=true,showMastPlates=true,showMast=true,showMotorPlates=true,showPostSprocket=true,showPanDrive=true,showTiltSprocket=true,showTiltDrive=true,tiltPlateOnly=false,detail=false,detailY=0,detailZ=150,detailSpan=850,pan=[0,0],panMode=false,invertOrbitPitch=true,drag=null;
+let yaw=2.55,pitch=-.65,zoom=1,angle=71,azimuth=0,panScope=false,showPost=true,showPanels=true,showHub=true,showGussets=true,showMastPlates=true,showMast=true,showMotorPlates=true,showPostSprocket=true,showPanDrive=true,showTiltSprocket=true,showTiltDrive=true,tiltPlateOnly=false,detail=false,detailY=0,detailZ=150,detailSpan=850,pan=[0,0],panMode=false,invertOrbitPitch=true,drag=null;
 const faces=[];
 const a36=[.50,.60,.68];
 function face(a,b,c,color){
@@ -378,13 +386,17 @@ function buildTiltMotorPlate(){
 function build(){faces.length=0;panScope=false;
  if(tiltPlateOnly){buildTiltMotorPlate();return}
  box(-700,700,-700,700,-C.postH-20,-C.postH,[.38,.49,.31]);
- box(-70,70,-70,70,-C.postH,-C.spindleRecess,[.64,.43,.25]);
- box(-70,-C.spindleFlangeSize/2,-70,70,-C.spindleRecess,0,[.64,.43,.25]);
- box(C.spindleFlangeSize/2,70,-70,70,-C.spindleRecess,0,[.64,.43,.25]);
- box(-C.spindleFlangeSize/2,C.spindleFlangeSize/2,-70,-C.spindleFlangeSize/2,-C.spindleRecess,0,[.64,.43,.25]);
- box(-C.spindleFlangeSize/2,C.spindleFlangeSize/2,C.spindleFlangeSize/2,70,-C.spindleRecess,0,[.64,.43,.25]);
- box(-C.spindleFlangeSize/2,C.spindleFlangeSize/2,-C.spindleFlangeSize/2,C.spindleFlangeSize/2,-C.spindleFlangeT,0,[.38,.45,.51]);
- cylinderZ(25.4,0,85.6,[.58,.65,.69]);
+ if(showPost){
+  const half=C.post/2,wood=[.64,.43,.25];
+  box(-half,half,-half,half,-C.postH,-C.postStubLength,wood);
+  plateWithHole(half,half,-C.postStubLength,0,C.postStubD/2,0,0,wood);
+ }
+ cylinderZ(C.postStubD/2,-C.postStubLength,0,[.38,.45,.51],0,0,48);
+ const quarter=C.spindleFlangeSize/4;
+ for(const sx of [-1,1])for(const sy of [-1,1]){
+  plateWithHole(quarter,quarter,0,C.spindleFlangeT,6,sx*(C.spindleBoltOffset-quarter),sy*(C.spindleBoltOffset-quarter),[.38,.45,.51],32,p=>[p[0]+sx*quarter,p[1]+sy*quarter,p[2]]);
+ }
+ cylinderZ(25.4,C.spindleFlangeT,C.spindleFlangeT+85.6,[.58,.65,.69]);
  if(showPostSprocket){
   const steel=[.23,.27,.30],z0=C.sprocketBottom,z1=z0+C.sprocketT;
   ringZ(C.sprocketRootR,C.sprocketInnerR,z0,z1,steel,72);
@@ -392,11 +404,11 @@ function build(){faces.length=0;panScope=false;
    box(-2.8,2.8,C.sprocketRootR-.5,C.sprocketTipR,z0,z1,steel,T);
   }
   for(let x of [-C.spindleBoltOffset,C.spindleBoltOffset])for(let y of [-C.spindleBoltOffset,C.spindleBoltOffset]){
-   cylinderZ(5,-C.spindleRecess,z1+2,[.67,.70,.72],x,y,12);cylinderZ(9,z1,z1+6,[.54,.57,.59],x,y,6);
+   cylinderZ(5,0,z1+2,[.67,.70,.72],x,y,12);cylinderZ(9,z1,z1+6,[.54,.57,.59],x,y,6);
   }
  }
  panScope=true;
- if(showHub){ringZ(42,28.5,20,65,[.18,.25,.30]);ringZ(80,28.5,65,77,[.18,.25,.30]);cylinderZ(32.5,77,105,[.24,.27,.29])}
+ if(showHub){ringZ(C.hubBarrelD/2,28.5,C.spindleFlangeT+20,C.hubFaceZ,[.18,.25,.30]);ringZ(C.hubR,28.5,C.hubFaceZ,C.deckZ,[.18,.25,.30]);cylinderZ(C.hubBossD/2,C.deckZ,C.deckZ+C.hubBossH,[.24,.27,.29])}
  // Round base has a central hub-bearing relief; stud holes are under the nuts.
  const nut=[.61,.64,.66];
  ringZ(C.hubR+C.hubOverlap,37.5,C.deckZ,C.deckZ+C.deckT,a36);
@@ -416,7 +428,7 @@ function build(){faces.length=0;panScope=false;
  }
  drawPanMounting();
  drawPanDrive();
- if(showHub)for(let i=0;i<5;i++){let t=(C.hubStudPhaseDeg+i*72)*Math.PI/180,x=C.studR*Math.cos(t),y=C.studR*Math.sin(t),stack=showMotorPlates?C.panPlateT:0;cylinderZ(5,C.deckZ,C.deckZ+C.deckT+stack+14,[.70,.73,.74],x,y,12);cylinderZ(9,C.deckZ+C.deckT+stack,C.deckZ+C.deckT+stack+12,nut,x,y,6)}
+ if(showHub)for(let i=0;i<5;i++){let t=(C.hubStudPhaseDeg+i*72)*Math.PI/180,x=C.studR*Math.cos(t),y=C.studR*Math.sin(t),stack=showMotorPlates?C.panPlateT:0;cylinderZ(C.studD/2,C.deckZ,C.deckZ+C.studProjection,[.70,.73,.74],x,y,12);cylinderZ(9,C.deckZ+C.deckT+stack,C.deckZ+C.deckT+stack+12,nut,x,y,6)}
  const flapPath=mainFlapPath();
  for(let sign of [-1,1]){
   strip(flapPath,C.deckT,-C.armHalfW,C.armHalfW,(u,v,s)=>[sign*u,s,v],a36);
@@ -589,6 +601,7 @@ document.getElementById('winter').onclick=()=>{angle=71;document.getElementById(
 document.getElementById('wind').onclick=()=>{angle=0;document.getElementById('angle').value=0;draw()};
 document.getElementById('pan-mode').onclick=e=>{panMode=!panMode;e.currentTarget.setAttribute('aria-pressed',String(panMode));canvas.style.cursor=panMode?'grab':'grab'};
 document.getElementById('reverse-vertical-drag').onchange=e=>{invertOrbitPitch=e.target.checked};
+document.getElementById('wood-post').onchange=e=>{showPost=e.target.checked;draw()};
 document.getElementById('hub').onchange=e=>{showHub=e.target.checked;draw()};
 document.getElementById('panels').onchange=e=>{showPanels=e.target.checked;draw()};
 document.getElementById('gussets').onchange=e=>{showGussets=e.target.checked;draw()};
